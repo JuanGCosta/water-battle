@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#087fd5" />
+  <meta name="description" content="Dispute com um amigo para ver quem completa primeiro a meta diária de água." />
+  <title>Water Battle Online</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <button id="logoButton" class="brand-button" type="button" aria-label="Ir para o menu">
+        <span class="brand-drop">💧</span>
+        <span>
+          <small>BATALHA DE HIDRATAÇÃO</small>
+          <strong>Water Battle</strong>
+        </span>
+      </button>
+
+      <div id="roomHeaderActions" class="topbar-actions hidden">
+        <button id="shareRoomButton" class="ghost-button" type="button">Convidar amigo</button>
+        <button id="backToMenuButton" class="ghost-button" type="button">← Voltar ao menu</button>
+      </div>
+    <span class="app-version" title="Versão publicada">v3.2</span>
+  </header>
+
+    <section id="configWarning" class="config-warning hidden" role="alert">
+      <strong>Falta conectar o Firebase.</strong>
+      <p>A configuração automática do Firebase Hosting não pôde ser carregada.</p>
+    </section>
+
+    <section id="loadingScreen" class="panel loading-panel">
+      <div class="loading-drop">💧</div>
+      <h1>Conectando...</h1>
+      <p>Preparando o Water Battle online.</p>
+    </section>
+
+    <section id="homeScreen" class="panel home-panel hidden">
+      <div class="hero-copy">
+        <p class="eyebrow">MULTIPLAYER EM TEMPO REAL</p>
+        <h1>Beba água.<br />Vença a batalha.</h1>
+        <p>Crie uma sala, envie o código para seu amigo e hidrate-se.</p>
+      </div>
+
+      <form id="homeForm" class="home-form">
+        <div class="field-group">
+          <label for="myName">Seu nome</label>
+          <input id="myName" type="text" maxlength="18" placeholder="Ex.: Juan" autocomplete="nickname" required />
+        </div>
+
+        <div class="field-group">
+          <label for="myGoal">Sua meta diária</label>
+          <div class="input-suffix">
+            <input id="myGoal" type="number" min="500" max="6000" step="100" value="2000" inputmode="numeric" required />
+            <span>ml</span>
+          </div>
+        </div>
+
+        <button id="createRoomButton" class="primary-button" type="button">Criar nova batalha</button>
+
+        <div class="divider"><span>OU</span></div>
+
+        <div class="join-box">
+          <label for="roomCodeInput">Código da batalha</label>
+          <div class="join-row">
+            <input id="roomCodeInput" class="code-input" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" />
+            <button id="joinRoomButton" class="secondary-button" type="button">Entrar</button>
+          </div>
+        </div>
+
+        <p id="homeMessage" class="form-message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="battleScreen" class="battle-screen hidden" aria-live="polite">
+      <section class="room-banner">
+        <div>
+          <p class="eyebrow">CÓDIGO DA BATALHA</p>
+          <button id="roomCodeButton" class="room-code-button" type="button" title="Copiar código">------</button>
+        </div>
+        <div class="room-banner-status">
+          <span id="connectionDot" class="connection-dot"></span>
+          <div>
+            <strong id="roomConnectionText">Conectando...</strong>
+            <small id="roomHint">Aguardando dados da sala</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="status-card">
+        <div>
+          <p id="battleStatus">A batalha começou!</p>
+          <strong id="battleLeader">Empate</strong>
+        </div>
+        <span id="todayLabel" class="today-label"></span>
+      </section>
+
+      <div class="players-grid">
+        <article id="hostCard" class="player-card player-one-card" data-slot="host">
+          <div class="player-card-header">
+            <div>
+              <span id="hostTag" class="player-tag">JOGADOR 1</span>
+              <h2 id="hostName">Aguardando...</h2>
+            </div>
+            <div id="hostPercent" class="percent-badge">0%</div>
+          </div>
+
+          <div class="water-counter">
+            <strong id="hostCurrent">0 ml</strong>
+            <span id="hostGoal">de 2.000 ml</span>
+          </div>
+
+          <div class="progress-track" aria-label="Progresso do jogador 1">
+            <div id="hostProgress" class="progress-fill"></div>
+          </div>
+
+          <div class="player-controls" data-controls="host">
+            <div class="quick-buttons">
+              <button type="button" data-water="200">+ 200 ml</button>
+              <button type="button" data-water="300">+ 300 ml</button>
+              <button type="button" data-water="500">+ 500 ml</button>
+            </div>
+
+            <div class="custom-row">
+              <input data-custom-input="host" type="number" min="1" max="2000" step="50" placeholder="Outra quantidade" inputmode="numeric" />
+              <button type="button" class="secondary-button" data-add-custom="host">Adicionar</button>
+            </div>
+
+            <div class="control-footer">
+              <button type="button" class="text-button" data-undo="host">Desfazer último</button>
+              <button type="button" class="text-button danger-text" data-reset="host">Zerar minha água</button>
+            </div>
+          </div>
+
+          <p class="opponent-note hidden" data-opponent-note="host">Somente este jogador pode registrar água neste cartão.</p>
+        </article>
+
+        <article id="guestCard" class="player-card player-two-card waiting-card" data-slot="guest">
+          <div class="player-card-header">
+            <div>
+              <span id="guestTag" class="player-tag">JOGADOR 2</span>
+              <h2 id="guestName">Esperando amigo...</h2>
+            </div>
+            <div id="guestPercent" class="percent-badge">0%</div>
+          </div>
+
+          <div class="water-counter">
+            <strong id="guestCurrent">0 ml</strong>
+            <span id="guestGoal">de 2.000 ml</span>
+          </div>
+
+          <div class="progress-track" aria-label="Progresso do jogador 2">
+            <div id="guestProgress" class="progress-fill"></div>
+          </div>
+
+          <div class="player-controls hidden" data-controls="guest">
+            <div class="quick-buttons">
+              <button type="button" data-water="200">+ 200 ml</button>
+              <button type="button" data-water="300">+ 300 ml</button>
+              <button type="button" data-water="500">+ 500 ml</button>
+            </div>
+
+            <div class="custom-row">
+              <input data-custom-input="guest" type="number" min="1" max="2000" step="50" placeholder="Outra quantidade" inputmode="numeric" />
+              <button type="button" class="secondary-button" data-add-custom="guest">Adicionar</button>
+            </div>
+
+            <div class="control-footer">
+              <button type="button" class="text-button" data-undo="guest">Desfazer último</button>
+              <button type="button" class="text-button danger-text" data-reset="guest">Zerar minha água</button>
+            </div>
+          </div>
+
+          <p class="opponent-note" data-opponent-note="guest">Envie o código da sala para seu amigo entrar.</p>
+        </article>
+      </div>
+
+      <section class="activity-panel">
+        <div class="activity-heading">
+          <div>
+            <span class="player-tag">ATIVIDADE DE HOJE</span>
+            <h2>Últimos registros</h2>
+          </div>
+          <button id="editProfileButton" class="ghost-button" type="button">Editar meu nome</button>
+        </div>
+        <ul id="activityList" class="activity-list"></ul>
+      </section>
+
+      <p class="health-note">
+        A disputa compara a porcentagem da meta pessoal. O site não dá pontos extras acima de 100%.
+      </p>
+    </section>
+  </main>
+
+  <dialog id="profileDialog" class="profile-dialog">
+    <form id="profileForm" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">SEU PERFIL NA SALA</p>
+          <h2>Editar nome e meta</h2>
+        </div>
+        <button id="closeProfileDialog" class="icon-button" type="button" aria-label="Fechar">×</button>
+      </div>
+
+      <label for="editName">Seu nome</label>
+      <input id="editName" type="text" maxlength="18" required />
+
+      <label for="editGoal">Sua meta diária (ml)</label>
+      <input id="editGoal" type="number" min="500" max="6000" step="100" required />
+
+      <div class="dialog-actions">
+        <button id="cancelProfileEdit" class="ghost-button" type="button">Cancelar</button>
+        <button class="primary-button" type="submit">Salvar alterações</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app-v3.js?v=3.2.0"></script>
+</body>
+</html>

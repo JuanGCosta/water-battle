@@ -1,0 +1,37 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && (!data.exists() || data.child('players/host/uid').val() === auth.uid || data.child('players/guest/uid').val() === auth.uid || !data.child('players/guest/uid').exists())",
+        "createdAt": {
+          ".write": "auth != null && !data.exists() && newData.parent().child('players/host/uid').val() === auth.uid",
+          ".validate": "newData.isNumber()"
+        },
+        "players": {
+          "host": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'name', 'goal', 'current', 'dayKey']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 18 && newData.child('goal').isNumber() && newData.child('goal').val() >= 500 && newData.child('goal').val() <= 6000 && newData.child('current').isNumber() && newData.child('current').val() >= 0 && newData.child('current').val() <= 50000 && newData.child('dayKey').isString()"
+          },
+          "guest": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'name', 'goal', 'current', 'dayKey']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 18 && newData.child('goal').isNumber() && newData.child('goal').val() >= 500 && newData.child('goal').val() <= 6000 && newData.child('current').isNumber() && newData.child('current').val() >= 0 && newData.child('current').val() <= 50000 && newData.child('dayKey').isString()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "activity": {
+          "$entry": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && (data.parent().parent().child('players/host/uid').val() === auth.uid || data.parent().parent().child('players/guest/uid').val() === auth.uid)) || (data.exists() && data.child('uid').val() === auth.uid && !newData.exists()))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'slot', 'playerName', 'amount', 'dayKey', 'createdAt', 'clientTime']) && newData.child('uid').val() === auth.uid && (newData.child('slot').val() === 'host' || newData.child('slot').val() === 'guest') && newData.child('playerName').isString() && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= 2000 && newData.child('dayKey').isString() && newData.child('createdAt').isNumber() && newData.child('clientTime').isString())"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
